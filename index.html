@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memorama con Contraseña</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg,#4facfe,#00f2fe);
+    text-align:center;
+    margin:0;
+    padding:20px;
+}
+
+h1{
+    color:white;
+}
+
+#juego{
+    display:none;
+}
+
+#tablero{
+    display:grid;
+    grid-template-columns:repeat(4,100px);
+    gap:10px;
+    justify-content:center;
+    margin-top:20px;
+}
+
+.carta{
+    width:100px;
+    height:100px;
+    background:#1e3a8a;
+    color:white;
+    font-size:40px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    border-radius:10px;
+    cursor:pointer;
+}
+
+.volteada{
+    background:white;
+    color:black;
+}
+
+#mensaje{
+    margin-top:20px;
+    font-size:24px;
+    color:white;
+    font-weight:bold;
+}
+</style>
+</head>
+<body>
+
+<div id="juego">
+    <h1>🧠 Memorama</h1>
+
+    <div id="tablero"></div>
+
+    <div id="mensaje"></div>
+</div>
+
+<script>
+
+// ---------- CONTRASEÑA ----------
+let intentos = 0;
+const contraseñaCorrecta = "5555";
+
+while(intentos < 3){
+    let contraseña = prompt("Ingresa la contraseña de 4 dígitos:");
+
+    if(contraseña === contraseñaCorrecta){
+        document.getElementById("juego").style.display = "block";
+        iniciarJuego();
+        break;
+    }else{
+        intentos++;
+
+        if(intentos < 3){
+            alert("Contraseña incorrecta. Intento " + intentos + " de 3");
+        }else{
+            document.body.innerHTML =
+            "<h1 style='color:red;margin-top:100px;'>No puedes acceder a este juego</h1>";
+        }
+    }
+}
+
+// ---------- MEMORAMA ----------
+const simbolos = ['🍎','🍌','🍇','🍓','🍍','🥝','🍉','🍒'];
+
+let cartas = [];
+let primeraCarta = null;
+let segundaCarta = null;
+let bloqueado = false;
+let parejas = 0;
+
+function iniciarJuego(){
+
+    cartas = [...simbolos, ...simbolos];
+
+    cartas.sort(() => Math.random() - 0.5);
+
+    const tablero = document.getElementById("tablero");
+    tablero.innerHTML = "";
+
+    cartas.forEach(simbolo => {
+
+        const carta = document.createElement("div");
+
+        carta.classList.add("carta");
+        carta.dataset.simbolo = simbolo;
+        carta.textContent = "?";
+
+        carta.addEventListener("click", () => voltear(carta));
+
+        tablero.appendChild(carta);
+    });
+}
+
+function voltear(carta){
+
+    if(
+        bloqueado ||
+        carta.classList.contains("volteada") ||
+        carta === primeraCarta
+    ){
+        return;
+    }
+
+    carta.classList.add("volteada");
+    carta.textContent = carta.dataset.simbolo;
+
+    if(!primeraCarta){
+        primeraCarta = carta;
+        return;
+    }
+
+    segundaCarta = carta;
+    bloqueado = true;
+
+    if(
+        primeraCarta.dataset.simbolo ===
+        segundaCarta.dataset.simbolo
+    ){
+
+        parejas++;
+
+        primeraCarta = null;
+        segundaCarta = null;
+        bloqueado = false;
+
+        if(parejas === simbolos.length){
+            document.getElementById("mensaje").textContent =
+            "🎉 ¡Felicidades! Ganaste el memorama.";
+        }
+
+    }else{
+
+        setTimeout(() => {
+
+            primeraCarta.classList.remove("volteada");
+            segundaCarta.classList.remove("volteada");
+
+            primeraCarta.textContent = "?";
+            segundaCarta.textContent = "?";
+
+            primeraCarta = null;
+            segundaCarta = null;
+            bloqueado = false;
+
+        }, 1000);
+    }
+}
+</script>
+
+</body>
+</html>
